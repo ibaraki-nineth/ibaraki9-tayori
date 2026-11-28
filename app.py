@@ -142,9 +142,15 @@ def extract_monthly_data(df: pd.DataFrame, target_month: int) -> dict:
     """
     target_month_label = f"{target_month}月"
 
-    # 列名の前後空白を除去
+    # 列名の前後空白・隅付き括弧【】・注釈を除去して正規化
     df = df.copy()
-    df.columns = [str(c).strip() for c in df.columns]
+    cleaned_cols = []
+    for c in df.columns:
+        col_name = re.sub(r"[【】]", "", str(c)).strip()
+        if col_name.startswith("予定"):
+            col_name = "予定"
+        cleaned_cols.append(col_name)
+    df.columns = cleaned_cols
 
     if "タイムスタンプ" in df.columns:
         df["タイムスタンプ"] = pd.to_datetime(df["タイムスタンプ"], errors="coerce")
